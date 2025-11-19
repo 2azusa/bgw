@@ -1,0 +1,143 @@
+#+TITLE: 常见算法
+* 常用库
+** 栈
+#+begin_src go
+// 创建栈
+stack := make([]int, 0)
+// push压入
+stack = append(stack, 10)
+// pop弹出
+v := stack[len(stack)-1]
+stack = stack[:len(stack)-1]
+// 检查栈空
+len(stack)==0
+#+end_src
+
+** 队列
+参数传递，只能修改，不能新增或者删除原始数据
+默认s=s[0:len(s)]，取下限不取上限，数学表示为：[]
+#+begin_src go
+// 创建队列
+queue := make([]int, 0)
+// enqueue入队
+queue = append(queue, 10)
+// dequeue出队
+v := queue[0]
+queue = queue[1:]
+// 检查队空
+len(queue)==0
+#+end_src
+
+** 字典
+map键需要可比较，不能为slice、map、function
+map值都有默认值，可以直接操作默认，如：m[age]++值由0变为1
+比较两个map需要遍历，其中的kv是否相同，因为有默认值的关系，所以需要检查val和ok两个值
+#+begin_src go
+// 创建
+m := make(map[string]int)
+// 设置kv
+m["hello"]=1
+// 删除k
+delete(m, "hello")
+// 遍历
+for k, v := range m {
+  println(k, v)
+}
+#+end_src
+
+** 标准库
+*sort*
+#+begin_src go
+// int排序
+sort.ints([]{})
+// 字符串排序
+sort.Strings([]string{})
+// 自定义排序
+sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
+#+end_src
+*math*
+#+begin_src go
+// int32 最大最小值
+math.MaxInt32
+math.Minint32
+
+// int64 最大最小值
+math.MaxInt64
+math.MinInt64
+#+end_src
+*copy*
+#+begin_src go
+// 删除a[i]，可以用copy将i+1到末尾的值覆盖到i，然后末尾-1
+copy(a[i:], a[i+1:])
+a = a[:len(a)-1]
+
+// make创建长度，则通过索引赋值
+a := make([]int, n)
+a[n] = x
+
+// make长度为0，则通过append()赋值
+a := make([]int, 0)
+a = append(a, x)
+#+end_src
+
+** 常用技巧
+#+begin_src go
+// byte转数字
+s = "12345" // s[0]类型是byte
+num := int(s[0] - '0') // 1
+str := string(s[0])    // "1"
+b := byte(num + '0')   // 1
+
+// 字符串转数字
+num, _ := strconv.Atoi()
+str := strconv.Itoa()
+#+end_src
+
+* 算法模板
+** KMP算法
+#+begin_quote
+[Go 数据结构和算法篇（十二）：字符串匹配之 KMP 算法 - 极客书房 (geekr.dev)](https://geekr.dev/posts/go-knuth-morris-pratt-algorithm)
+[如何更好地理解和掌握 KMP 算法? - 知乎 (zhihu.com)](https://www.zhihu.com/question/21923021/answer/281346746)
+#+end_quote
+#+begin_src go
+// 生成next数组
+func getNext(p string) []int {
+  next := make([]int, len(p)+1)
+  next[0] = -1
+  i, j := 0, -1
+  for i < len(list) {
+    if j == -1 || list[i] == list[j] {
+      i++
+      j++
+      next[i] = j
+    } else {
+      j = next[j]
+    }    
+  }
+  return next
+}
+
+// KMP算法实现函数
+func kmpSearch(s, p string) int {
+  n := len(s)
+  m := len(s)
+  next := getNext(p)
+  i, j := 0, 0
+  for i < n && j < m {
+    //
+    if j == -1 || s[i] == p[j] {
+      i++
+      j++
+    } else {
+      j = next[j]
+    }
+  }
+  if j == m {
+    return i - j
+  } else {
+    return - 1
+  }
+}
+#+end_src
+
+#+RESULTS:
